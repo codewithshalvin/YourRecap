@@ -178,20 +178,25 @@ dialog p { font-size: 14px; line-height: 1.45; }
 }
 
 /* ---------- v2: tabs, adjust, text, frame ---------- */
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #f6edc8; padding: 4px; border-radius: 12px; }
-.tab { border: 0; background: transparent; border-radius: 9px; padding: 7px 0; font-size: 13px; color: var(--muted); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #f6edc8; padding: 4px; border-radius: 12px; }
+.tab { position: relative; border: 0; background: transparent; border-radius: 9px; padding: 7px 2px; font-size: 13px; color: var(--muted); }
 .tab[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(120,90,0,.15); }
+.tab[aria-selected="true"]::after {
+  content: ""; position: absolute; inset: auto 18% 2px; border-block-end: 2px solid var(--accent); border-radius: 2px;
+}
 .pane { display: flex; flex-direction: column; gap: 14px; }
-.pane[hidden], .adjust[hidden], .editor[hidden] { display: none; }
+.pane[hidden], .adjust[hidden], .editor[hidden], .audio-card[hidden], .txt-timing[hidden], .adj-spot[hidden] { display: none; }
 
 .field { display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 12px; }
 .field.small { flex-direction: row; align-items: center; gap: 8px; }
 .field .row { width: 100%; }
 .field output { color: var(--muted); }
-textarea, select {
+.field-lbl { font-family: var(--mono); font-size: 12px; }
+textarea, select, input[type="url"] {
   width: 100%; font: 14px var(--sans); color: var(--ink); background: #fff;
-  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
 }
+textarea { resize: vertical; }
 input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .check input { accent-color: var(--accent); }
@@ -202,6 +207,16 @@ input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid v
 .link { border: 0; background: none; color: var(--accent-deep); font-size: 12px; text-decoration: underline; padding: 0; }
 .adjust { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .adjust strong { font-size: 13px; }
+.adj-text { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.adj-spot { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.spot-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.spot-btn { padding: 4px 0; text-align: center; font-size: 14px; border-radius: 8px; }
+
+.tile .has-text {
+  position: absolute; right: 6px; top: 6px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 6px; background: var(--accent); color: var(--accent-ink);
+  font: 700 10px/18px var(--mono); text-align: center; pointer-events: none;
+}
 
 .textlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .textlist button {
@@ -210,6 +225,22 @@ input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid v
 }
 .textlist button[aria-current="true"] { border-color: var(--accent); background: #fff3c4; }
 .editor { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.txt-timing { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Audio pane ---------- */
+.audio-actions { display: flex; flex-direction: column; gap: 8px; }
+.audio-link { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.url-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+.url-row .btn { border-radius: 10px; padding: 8px 14px; }
+.audio-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff;
+}
+.audio-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 185px; }
+.badge {
+  font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 999px; background: #fff3c4; color: var(--accent-deep); border: 1px solid var(--line);
+}
 
 .sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .chip {
@@ -221,6 +252,7 @@ input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid v
 .canvas-wrap { max-width: none; cursor: default; }
 .canvas-wrap.vertical { max-width: none; aspect-ratio: auto; }
 .canvas-wrap.grab { cursor: grab; }
+.canvas-wrap.move { cursor: move; }
 .canvas-wrap.grabbing { cursor: grabbing; }
 
 /* topbar stays on one line on small screens */

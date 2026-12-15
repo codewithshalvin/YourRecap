@@ -26,13 +26,14 @@
   <!-- Left panel -->
   <aside class="panel" id="panel">
     <div class="tabs" role="tablist" aria-label="Editor sections">
-      <button class="tab" role="tab" aria-selected="true" data-tab="photos" type="button">Photos</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="text" type="button">Text</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="frame" type="button">Frame</button>
+      <button class="tab" role="tab" id="tab-photos" aria-selected="true" data-tab="photos" type="button">Photos</button>
+      <button class="tab" role="tab" id="tab-text" aria-selected="false" data-tab="text" type="button">Text</button>
+      <button class="tab" role="tab" id="tab-audio" aria-selected="false" data-tab="audio" type="button">Audio</button>
+      <button class="tab" role="tab" id="tab-frame" aria-selected="false" data-tab="frame" type="button">Frame</button>
     </div>
 
     <!-- PHOTOS -->
-    <section class="pane" data-pane="photos">
+    <section class="pane" role="tabpanel" aria-labelledby="tab-photos" data-pane="photos">
       <div class="duration">
         <div class="row">
           <label for="durationRange">Video duration</label>
@@ -50,14 +51,33 @@
         <label class="field">Zoom <input type="range" id="adjZoom" min="100" max="300" value="100"></label>
         <label class="field">Left / right <input type="range" id="adjX" min="-100" max="100" value="0"></label>
         <label class="field">Up / down <input type="range" id="adjY" min="-100" max="100" value="0"></label>
-        <p class="tip">You can also drag the photo in the preview.</p>
+        <div class="adj-spot" id="adjSpot" hidden>
+          <div class="row">
+            <span class="field-lbl">Small pic spot</span>
+            <button class="link" id="adjSpotReset" type="button">Reset</button>
+          </div>
+          <div class="spot-presets" role="group" aria-label="Small pic corner presets">
+            <button class="chip spot-btn" type="button" data-spot="tl" title="Top left" aria-label="Place small pic top left">↖</button>
+            <button class="chip spot-btn" type="button" data-spot="tr" title="Top right" aria-label="Place small pic top right">↗</button>
+            <button class="chip spot-btn" type="button" data-spot="bl" title="Bottom left" aria-label="Place small pic bottom left">↙</button>
+            <button class="chip spot-btn" type="button" data-spot="br" title="Bottom right" aria-label="Place small pic bottom right">↘</button>
+          </div>
+        </div>
+        <div class="adj-text">
+          <div class="row">
+            <label class="field-lbl" for="adjText">Text on photo (shrinks with it)</label>
+            <button class="link" id="adjTextStyle" type="button" hidden>Style text</button>
+          </div>
+          <textarea id="adjText" rows="2" maxlength="140" placeholder="Optional text that shrinks with this photo…"></textarea>
+        </div>
+        <p class="tip">Drag the photo, text, or small pic right in the preview.</p>
       </div>
 
       <ol class="grid" id="grid" aria-label="Photos in order"></ol>
     </section>
 
     <!-- TEXT -->
-    <section class="pane" data-pane="text" hidden>
+    <section class="pane" role="tabpanel" aria-labelledby="tab-text" data-pane="text" hidden>
       <button class="btn btn-wide" id="addText" type="button">Add text</button>
       <ul class="textlist" id="textList" aria-label="Text layers"></ul>
       <p class="tip" id="textTip">Add text, then drag it in the preview to move it.</p>
@@ -66,6 +86,12 @@
         <label class="field">Text
           <textarea id="txtContent" rows="2" maxlength="140"></textarea>
         </label>
+        <label class="field">Attach to
+          <select id="txtTarget">
+            <option value="">Whole video (stays on top)</option>
+          </select>
+        </label>
+        <p class="tip" id="txtAttachTip" hidden>Shrinks smoothly with this photo into the next frame.</p>
         <label class="field">Font
           <select id="txtFont">
             <option value="sans">Clean sans</option>
@@ -85,16 +111,57 @@
           <label class="check"><input type="checkbox" id="txtBox"> Box behind text</label>
           <label class="field small">Box <input type="color" id="txtBoxColor" value="#000000"></label>
         </div>
-        <label class="field"><span class="row"><span>Shows from</span><output id="txtStartOut">0.0 s</output></span>
-          <input type="range" id="txtStart" min="0" max="1000" value="0"></label>
-        <label class="field"><span class="row"><span>Shows until</span><output id="txtEndOut">0.0 s</output></span>
-          <input type="range" id="txtEnd" min="0" max="1000" value="1000"></label>
+        <div class="txt-timing" id="txtTiming">
+          <label class="field"><span class="row"><span>Shows from</span><output id="txtStartOut">0.0 s</output></span>
+            <input type="range" id="txtStart" min="0" max="1000" value="0"></label>
+          <label class="field"><span class="row"><span>Shows until</span><output id="txtEndOut">0.0 s</output></span>
+            <input type="range" id="txtEnd" min="0" max="1000" value="1000"></label>
+        </div>
         <button class="btn btn-wide" id="txtDelete" type="button">Delete this text</button>
       </div>
     </section>
 
+    <!-- AUDIO -->
+    <section class="pane" role="tabpanel" aria-labelledby="tab-audio" data-pane="audio" hidden>
+      <div class="audio-actions">
+        <button class="btn btn-wide" id="audioFileBtn" type="button">Upload MP3 / audio</button>
+        <button class="btn btn-wide" id="audioVideoBtn" type="button">Extract audio from video</button>
+      </div>
+
+      <div class="audio-link">
+        <label class="field" for="audioUrl">Extract audio from link</label>
+        <div class="url-row">
+          <input type="url" id="audioUrl" placeholder="https://example.com/sound.mp3" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+          <button class="btn" id="audioUrlBtn" type="button">Load</button>
+        </div>
+        <p class="tip">Works with direct audio or video URLs (.mp3, .wav, .m4a, .mp4) that allow browser access. For YouTube/Instagram links, save the file first and upload above.</p>
+      </div>
+
+      <div class="audio-card" id="audioCard" hidden>
+        <div class="row">
+          <strong class="audio-name" id="audioName">Track</strong>
+          <span class="badge" id="audioBadge">MP3</span>
+        </div>
+        <div class="row range-ends">
+          <span id="audioMeta">0.0 s</span>
+          <button class="link" id="audioPreviewBtn" type="button">Play clip</button>
+        </div>
+        <label class="field"><span class="row"><span>Start from</span><output id="audioOffsetOut">0.0 s</output></span>
+          <input type="range" id="audioOffset" min="0" max="1000" value="0">
+        </label>
+        <label class="field"><span class="row"><span>Volume</span><output id="audioVolOut">100%</output></span>
+          <input type="range" id="audioVol" min="0" max="100" value="100">
+        </label>
+        <label class="check"><input type="checkbox" id="audioLoop" checked> Loop if shorter than video</label>
+        <label class="check"><input type="checkbox" id="audioFade" checked> Fade out at end</label>
+        <button class="btn btn-wide" id="audioRemove" type="button">Remove audio</button>
+      </div>
+
+      <p class="tip" id="audioEmptyTip">Add an MP3, extract audio from a video file, or load a direct media link. Audio is included in preview and MP4 export.</p>
+    </section>
+
     <!-- FRAME -->
-    <section class="pane" data-pane="frame" hidden>
+    <section class="pane" role="tabpanel" aria-labelledby="tab-frame" data-pane="frame" hidden>
       <fieldset class="group">
         <legend>Photo fit</legend>
         <label class="check"><input type="radio" name="fit" value="fill" checked> Fill the frame (crops edges)</label>
@@ -141,6 +208,8 @@
 
 <input type="file" id="fileInput" accept="image/*" multiple hidden>
 <input type="file" id="replaceInput" accept="image/*" hidden>
+<input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
+<input type="file" id="audioVideoInput" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" hidden>
 
 <dialog id="inappDialog">
   <h2>Open in your browser</h2>
