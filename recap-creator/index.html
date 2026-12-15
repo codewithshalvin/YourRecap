@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>yourrecap - codewithshalvin</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="Turn your favorite photos into a stop-motion year recap. Each photo shrinks into the next.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="yourrecap - codewithshalvin">
+    <img class="logo" src="logo.png" alt="yourrecap">
+    <span class="byline" id="wordmark">codewithshalvin</span>
+  </a>
+  <button class="btn btn-primary" id="downloadBtn" type="button" disabled>
+    <span class="btn-label" id="downloadLabel">Download MP4</span>
+    <span class="btn-progress" id="downloadProgress" aria-hidden="true"></span>
+  </button>
+</header>
+
+<main class="layout">
+
+  <!-- Left panel -->
+  <aside class="panel" id="panel">
+    <div class="tabs" role="tablist" aria-label="Editor sections">
+      <button class="tab" role="tab" aria-selected="true" data-tab="photos" type="button">Photos</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="text" type="button">Text</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="frame" type="button">Frame</button>
+    </div>
+
+    <!-- PHOTOS -->
+    <section class="pane" data-pane="photos">
+      <div class="duration">
+        <div class="row">
+          <label for="durationRange">Video duration</label>
+          <output id="durationOut">0.0 s</output>
+        </div>
+        <input type="range" id="durationRange" min="0" max="1000" value="1000" step="1">
+        <div class="row range-ends"><span id="durMin">0.0 s</span><span id="durMax">0.0 s</span></div>
+        <p class="hand">Shorter video, faster transitions</p>
+      </div>
+
+      <button class="btn btn-wide" id="uploadBtn" type="button">Upload photos</button>
+
+      <div class="adjust" id="adjust" hidden>
+        <div class="row"><strong id="adjTitle">Adjust photo</strong><button class="link" id="adjReset" type="button">Reset</button></div>
+        <label class="field">Zoom <input type="range" id="adjZoom" min="100" max="300" value="100"></label>
+        <label class="field">Left / right <input type="range" id="adjX" min="-100" max="100" value="0"></label>
+        <label class="field">Up / down <input type="range" id="adjY" min="-100" max="100" value="0"></label>
+        <p class="tip">You can also drag the photo in the preview.</p>
+      </div>
+
+      <ol class="grid" id="grid" aria-label="Photos in order"></ol>
+    </section>
+
+    <!-- TEXT -->
+    <section class="pane" data-pane="text" hidden>
+      <button class="btn btn-wide" id="addText" type="button">Add text</button>
+      <ul class="textlist" id="textList" aria-label="Text layers"></ul>
+      <p class="tip" id="textTip">Add text, then drag it in the preview to move it.</p>
+
+      <div class="editor" id="textEditor" hidden>
+        <label class="field">Text
+          <textarea id="txtContent" rows="2" maxlength="140"></textarea>
+        </label>
+        <label class="field">Font
+          <select id="txtFont">
+            <option value="sans">Clean sans</option>
+            <option value="serif">Serif</option>
+            <option value="mono">Typewriter</option>
+            <option value="hand">Handwriting</option>
+            <option value="display">Bold display</option>
+          </select>
+        </label>
+        <label class="field">Size <input type="range" id="txtSize" min="20" max="200" value="70"></label>
+        <div class="inline">
+          <label class="field small">Color <input type="color" id="txtColor" value="#ffffff"></label>
+          <label class="check"><input type="checkbox" id="txtBold" checked> Bold</label>
+          <label class="check"><input type="checkbox" id="txtItalic"> Italic</label>
+        </div>
+        <div class="inline">
+          <label class="check"><input type="checkbox" id="txtBox"> Box behind text</label>
+          <label class="field small">Box <input type="color" id="txtBoxColor" value="#000000"></label>
+        </div>
+        <label class="field"><span class="row"><span>Shows from</span><output id="txtStartOut">0.0 s</output></span>
+          <input type="range" id="txtStart" min="0" max="1000" value="0"></label>
+        <label class="field"><span class="row"><span>Shows until</span><output id="txtEndOut">0.0 s</output></span>
+          <input type="range" id="txtEnd" min="0" max="1000" value="1000"></label>
+        <button class="btn btn-wide" id="txtDelete" type="button">Delete this text</button>
+      </div>
+    </section>
+
+    <!-- FRAME -->
+    <section class="pane" data-pane="frame" hidden>
+      <fieldset class="group">
+        <legend>Photo fit</legend>
+        <label class="check"><input type="radio" name="fit" value="fill" checked> Fill the frame (crops edges)</label>
+        <label class="check"><input type="radio" name="fit" value="fit"> Show the whole photo</label>
+      </fieldset>
+      <label class="field small">Frame color (shows around whole photos)
+        <input type="color" id="bgColor" value="#ffffff">
+      </label>
+      <label class="field"><span class="row"><span>Shrunken photo size</span><output id="insetOut">14%</output></span>
+        <input type="range" id="insetRange" min="8" max="26" value="14">
+      </label>
+      <p class="tip">Frame size (4:3, square, 9:16 and more) is under the preview.</p>
+    </section>
+  </aside>
+
+  <!-- Stage -->
+  <section class="stage" id="stage">
+    <h1 id="title">2026 Photo Recap</h1>
+    <p class="tagline" id="tagline">Each photo shrinks into the next.</p>
+    <p class="meta" id="meta">4:3 · 2000 × 1500</p>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="preview" width="1000" height="750"></canvas>
+
+      <div class="empty" id="empty">
+        <p>Start here with 2–15 photos</p>
+        <button class="btn btn-primary" id="emptyUpload" type="button">Upload photos</button>
+      </div>
+    </div>
+
+    <div class="transport" id="transport">
+      <button class="btn btn-pill" id="playBtn" type="button">Play</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <output id="timeOut">0.0 / 0.0 s</output>
+    </div>
+
+    <div class="sizes" id="sizes" role="group" aria-label="Frame size"></div>
+
+    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer class="foot"><span id="footNote">yourrecap - codewithshalvin · Your photos never leave your device.</span></footer>
+
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<input type="file" id="replaceInput" accept="image/*" hidden>
+
+<dialog id="inappDialog">
+  <h2>Open in your browser</h2>
+  <p>Before adding photos, tap <strong>⋯</strong> in Instagram and choose <strong>Open in external browser</strong>.</p>
+  <p>Use Safari or Chrome to save your video.</p>
+  <form method="dialog"><button class="btn btn-primary">Continue here</button></form>
+</dialog>
+
+<script src="vendor/mp4-muxer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
